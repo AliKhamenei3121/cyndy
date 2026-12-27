@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Un ramo para ti 🌷</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: radial-gradient(circle, #19131a, #050505 75%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    font-family: Georgia, serif;
+}
+
+.contenedor {
+    text-align: center;
+    animation: aparecer 2s ease;
+}
+
+h1 {
+    color: #ffb8d0;
+    font-size: 27px;
+    margin-bottom: 35px;
+    font-weight: normal;
+    letter-spacing: 2px;
+    text-shadow: 0 0 15px #ff5e9d;
+}
+
+.ramo {
+    position: relative;
+    width: 340px;
+    height: 430px;
+    margin: auto;
+}
+
+/* Envoltura del ramo */
+
+.papel {
+    position: absolute;
+    width: 260px;
+    height: 250px;
+    bottom: 35px;
+    left: 40px;
+    background: linear-gradient(120deg,
+        #f6b5ce, #b86d91, #e9a8c3);
+    clip-path: polygon(5% 0, 95% 0, 58% 100%, 42% 100%);
+    filter: drop-shadow(0 0 10px #ff8eb8);
+    z-index: 2;
+}
+
+.papel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+        110deg,
+        transparent 0px,
+        rgba(255,255,255,.15) 5px,
+        transparent 10px
+    );
+}
+
+/* Lazo */
+
+.lazo {
+    position: absolute;
+    bottom: 28px;
+    left: 145px;
+    width: 50px;
+    height: 35px;
+    background: #d94e83;
+    border-radius: 8px;
+    z-index: 5;
+}
+
+.lazo::before,
+.lazo::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    width: 30px;
+    height: 28px;
+    background: #ef83ad;
+    border-radius: 50%;
+}
+
+.lazo::before {
+    left: -22px;
+}
+
+.lazo::after {
+    right: -22px;
+}
+
+/* Flores */
+
+.flores {
+    position: absolute;
+    width: 330px;
+    height: 290px;
+    top: 5px;
+    left: 5px;
+    z-index: 4;
+}
+
+.flor {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    animation: flotar 3s ease-in-out infinite;
+}
+
+.petalo {
+    position: absolute;
+    width: 17px;
+    height: 23px;
+    left: 15px;
+    top: 1px;
+    border-radius: 50%;
+    transform-origin: 50% 23px;
+}
+
+.centro {
+    position: absolute;
+    width: 17px;
+    height: 17px;
+    top: 15px;
+    left: 15px;
+    border-radius: 50%;
+    background: #f5c64a;
+    z-index: 2;
+    box-shadow: 0 0 8px #ffdc72;
+}
+
+/* Hojas */
+
+.hoja {
+    position: absolute;
+    width: 27px;
+    height: 13px;
+    background: #397d49;
+    border-radius: 100% 0 100% 0;
+    z-index: 1;
+}
+
+/* Animaciones */
+
+@keyframes flotar {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-6px) rotate(3deg); }
+}
+
+@keyframes aparecer {
+    from { opacity: 0; transform: scale(.8); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@media(max-width: 400px) {
+    .ramo {
+        transform: scale(.85);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="contenedor">
+    <h1>Un detalle para ti ♡</h1>
+
+    <div class="ramo">
+
+        <div class="papel"></div>
+        <div class="lazo"></div>
+
+        <div class="flores" id="flores"></div>
+
+    </div>
+</div>
+
+<script>
+const flores = document.getElementById("flores");
+
+const posiciones = [
+ [145,5,"#ec779e"], [90,20,"#fff0e6"],
+ [190,15,"#d8496e"], [45,55,"#f6b5c9"],
+ [125,55,"#e8a0ba"], [225,55,"#f3d0d8"],
+ [75,95,"#c63e62"], [155,100,"#fff1e8"],
+ [205,105,"#ed759d"], [25,125,"#e7a4b5"],
+ [105,145,"#f7d5dc"], [175,150,"#d64b78"],
+ [245,130,"#fff0e0"], [55,185,"#ed759b"],
+ [135,190,"#bd466b"], [215,185,"#f3b3c9"],
+ [155,30,"#3e9dc9"]
+];
+
+posiciones.forEach((pos, index) => {
+    const [x, y, color] = pos;
+
+    const flor = document.createElement("div");
+    flor.className = "flor";
+    flor.style.left = x + "px";
+    flor.style.top = y + "px";
+    flor.style.animationDelay = (index * 0.12) + "s";
+
+    for(let i = 0; i < 7; i++) {
+        const petalo = document.createElement("div");
+        petalo.className = "petalo";
+        petalo.style.background = color;
+        petalo.style.transform = `rotate(${i * 51.43}deg)`;
+        flor.appendChild(petalo);
+    }
+
+    const centro = document.createElement("div");
+    centro.className = "centro";
+    flor.appendChild(centro);
+
+    flores.appendChild(flor);
+});
+
+// Hojas decorativas
+for(let i = 0; i < 12; i++) {
+    const hoja = document.createElement("div");
+    hoja.className = "hoja";
+    hoja.style.left = (25 + Math.random() * 260) + "px";
+    hoja.style.top = (90 + Math.random() * 140) + "px";
+    hoja.style.transform = `rotate(${Math.random()*180}deg)`;
+    flores.appendChild(hoja);
+}
+</script>
+
+</body>
+</html>
