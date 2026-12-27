@@ -2,32 +2,37 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>MATRIX - LINDA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Detalle - cindy</title>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#0f0d10}
-  canvas{display:block}
+  canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <script>
-const PALABRA = "LINDA";
+const PALABRAS = ["LINDA", "CINDY"];
+const azar = () => PALABRAS[Math.floor(Math.random() * PALABRAS.length)];
 const c = document.getElementById("c"), ctx = c.getContext("2d");
-const FILA = 19, LARGO = 15, SEPARA = 75;
+const FILA = 19, LARGO = 15, SEPARA = innerWidth < 600 ? 65 : 75;
 let gotas = [], grandes = [], antes = 0, ultima = 0;
 
 function nueva(x) {
-  return { x, y: Math.floor(Math.random() * -30), paso: 0, ritmo: 1 + Math.floor(Math.random() * 2) };
+  return { x, texto: azar(), y: Math.floor(Math.random() * -30), paso: 0, ritmo: 1 + Math.floor(Math.random() * 2) };
 }
 
 function ajustar() {
-  c.width = innerWidth;
-  c.height = innerHeight;
+  const d = Math.min(devicePixelRatio || 1, 2);   // letras nítidas en celular
+  c.width = c.clientWidth * d;
+  c.height = c.clientHeight * d;
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  ctx.font = "bold 18px Arial, sans-serif";
   gotas = [];
-  for (let x = 0; x < c.width; x += SEPARA) {
+  for (let x = 0; x < c.clientWidth; x += SEPARA) {
     for (let k = 0; k < 2; k++) {
       const g = nueva(x + Math.random() * 25);
-      g.y = Math.floor(Math.random() * c.height / FILA);
+      g.y = Math.floor(Math.random() * c.clientHeight / FILA);
       gotas.push(g);
     }
   }
@@ -39,7 +44,7 @@ function animar(t) {
   antes = t;
   ctx.globalAlpha = 1;
   ctx.fillStyle = "#0f0d10";
-  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillRect(0, 0, c.clientWidth, c.clientHeight);
   ctx.fillStyle = "#ff6b9d";
   ctx.font = "bold 18px Arial, sans-serif";
 
@@ -48,26 +53,27 @@ function animar(t) {
   gotas.forEach((g, i) => {
     for (let j = 0; j < LARGO; j++) {
       ctx.globalAlpha = Math.pow(1 - j / LARGO, 1.3);
-      ctx.fillText(PALABRA, g.x, (g.y - j) * FILA);
+      ctx.fillText(g.texto, g.x, (g.y - j) * FILA);
     }
     if (++g.paso % g.ritmo === 0) g.y++;
-    if ((g.y - LARGO) * FILA > c.height) gotas[i] = nueva(g.x);
+    if ((g.y - LARGO) * FILA > c.clientHeight) gotas[i] = nueva(g.x);
   });
 
   ctx.font = "bold 36px Arial, sans-serif";
   grandes.forEach(p => {
     ctx.globalAlpha = p.vida;
-    ctx.fillText(PALABRA, p.x, p.y);
+    ctx.fillText(p.texto, p.x, p.y);
     p.vida -= 0.07;
   });
   grandes = grandes.filter(p => p.vida > 0);
 }
 
-// palabra grande que sigue al mouse
-addEventListener("mousemove", e => {
+// palabra grande al tocar o mover el dedo/mouse
+addEventListener("pointerdown", e => grandes.push({ texto: azar(), x: e.clientX - 55, y: e.clientY + 12, vida: 1 }));
+addEventListener("pointermove", e => {
   if (e.timeStamp - ultima < 150) return;
   ultima = e.timeStamp;
-  grandes.push({ x: e.clientX - 55, y: e.clientY + 12, vida: 1 });
+  grandes.push({ texto: azar(), x: e.clientX - 55, y: e.clientY + 12, vida: 1 });
 });
 addEventListener("resize", ajustar);
 ajustar();
