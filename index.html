@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Para ti ♡</title>
+<title>LINDA ♡</title>
 
 <style>
 * {
@@ -14,53 +14,16 @@
 }
 
 body {
-    background: #050507;
+    background: #000;
     overflow: hidden;
+    width: 100vw;
     height: 100vh;
-    font-family: Arial, sans-serif;
 }
 
 canvas {
-    position: fixed;
-    inset: 0;
+    display: block;
     width: 100%;
     height: 100%;
-    display: block;
-}
-
-/* Mensaje central */
-
-.mensaje {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 90%;
-    text-align: center;
-    z-index: 5;
-    pointer-events: none;
-}
-
-.mensaje h1 {
-    color: #fff;
-    font-size: clamp(23px, 5vw, 40px);
-    text-shadow:
-        0 0 10px #ff4d94,
-        0 0 25px #ff4d94;
-    letter-spacing: 2px;
-    animation: latido 3s infinite;
-}
-
-.mensaje p {
-    color: #ff91bd;
-    margin-top: 15px;
-    font-size: 15px;
-    letter-spacing: 3px;
-}
-
-@keyframes latido {
-    0%, 100% { opacity: .85; }
-    50% { opacity: 1; }
 }
 </style>
 </head>
@@ -69,84 +32,77 @@ canvas {
 
 <canvas id="matrix"></canvas>
 
-<div class="mensaje">
-    <h1>Me gusta tenerte en mi vida ♡</h1>
-    <p>UN PEQUEÑO DETALLE PARA TI</p>
-</div>
-
 <script>
 const canvas = document.getElementById("matrix");
 const ctx = canvas.getContext("2d");
 
 let width, height;
 let columns = [];
-let fontSize = 13;
-
-const palabras = [
-    "TE APRECIO",
-    "ME GUSTAS",
-    "ERES ESPECIAL",
-    "TE APRECIO",
-    "ME GUSTAS",
-    "PIENSO EN TI",
-    "TE APRECIO",
-    "ME HACES SONREÍR",
-    "QUÉ BONITO CONOCERTE",
-    "ME GUSTAS",
-    "ERES INCREÍBLE",
-    "TE APRECIO",
-    "ME ENCANTA HABLAR CONTIGO"
-];
+const fontSize = 15;
+const spacing = 85;
 
 function resize() {
-    width = canvas.width = window.innerWidth;
-    height = canvas.height = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    const total = Math.ceil(width / 85);
+    width = window.innerWidth;
+    height = window.innerHeight;
+
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const total = Math.ceil(width / spacing) + 1;
 
     columns = Array.from({length: total}, () => ({
-        y: Math.random() * height,
-        speed: 0.5 + Math.random() * 1.2,
-        word: palabras[Math.floor(Math.random() * palabras.length)],
-        opacity: 0.25 + Math.random() * 0.7
+        y: Math.random() * height * 1.5,
+        speed: 0.7 + Math.random() * 1.8,
+        opacity: 0.35 + Math.random() * 0.65,
+        length: 5 + Math.floor(Math.random() * 12)
     }));
 }
 
 function draw() {
 
-    ctx.fillStyle = "rgba(5, 5, 7, 0.13)";
+    // Fondo negro con estela de movimiento
+    ctx.fillStyle = "rgba(0, 0, 0, 0.10)";
     ctx.fillRect(0, 0, width, height);
 
-    ctx.font = "bold 13px Arial";
+    ctx.font = "bold 14px Arial";
+    ctx.textBaseline = "top";
 
     columns.forEach((column, i) => {
 
-        const word = column.word;
-        const x = i * 85;
-        const y = column.y;
+        const x = i * spacing;
 
-        ctx.fillStyle = `rgba(255, 83, 151, ${column.opacity})`;
+        // Cada columna contiene únicamente LINDA
+        for (let j = 0; j < column.length; j++) {
 
-        // Repetición vertical de palabras
-        for (let j = 0; j < 7; j++) {
+            const y = column.y - j * 19;
 
-            const positionY = y - j * 19;
+            if (y < -20 || y > height + 20) continue;
 
-            if (positionY > 0 && positionY < height) {
-                ctx.fillText(word, x, positionY);
-            }
+            const intensity = column.opacity * (1 - j / (column.length + 2));
+
+            ctx.fillStyle = `rgba(255, 65, 145, ${intensity})`;
+
+            ctx.shadowColor = "#ff1685";
+            ctx.shadowBlur = j === 0 ? 15 : 5;
+
+            ctx.fillText("LINDA", x, y);
         }
 
-        // Movimiento de lluvia
+        ctx.shadowBlur = 0;
+
+        // Caída continua
         column.y += column.speed;
 
-        if (column.y > height + 140) {
-            column.y = -Math.random() * 500;
-            column.word = palabras[
-                Math.floor(Math.random() * palabras.length)
-            ];
-            column.speed = 0.5 + Math.random() * 1.2;
-            column.opacity = 0.25 + Math.random() * 0.7;
+        // Reinicio cuando termina de caer
+        if (column.y - column.length * 19 > height) {
+            column.y = -Math.random() * 300;
+            column.speed = 0.7 + Math.random() * 1.8;
+            column.opacity = 0.35 + Math.random() * 0.65;
+            column.length = 5 + Math.floor(Math.random() * 12);
         }
     });
 
