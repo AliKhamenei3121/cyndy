@@ -1,144 +1,77 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LINDA</title>
-
+<title>MATRIX - LINDA</title>
 <style>
-* {
-    margin: 0;
-    padding: 0;
-}
-
-html, body {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: #000;
-}
-
-canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0f0d10}
+  canvas{display:block}
 </style>
 </head>
-
 <body>
-
-<canvas id="matrix"></canvas>
-
+<canvas id="c"></canvas>
 <script>
-const canvas = document.getElementById("matrix");
-const ctx = canvas.getContext("2d");
+const PALABRA = "LINDA";
+const c = document.getElementById("c"), ctx = c.getContext("2d");
+const FILA = 19, LARGO = 15, SEPARA = 75;
+let gotas = [], grandes = [], antes = 0, ultima = 0;
 
-let W, H;
-let streams = [];
-
-const WORD = "LINDA";
-const FONT_SIZE = 14;
-const LINE_HEIGHT = 17;
-
-function random(min, max) {
-    return Math.random() * (max - min) + min;
+function nueva(x) {
+  return { x, y: Math.floor(Math.random() * -30), paso: 0, ritmo: 1 + Math.floor(Math.random() * 2) };
 }
 
-// Crear bloques independientes
-function createStream(initial = false) {
-    const length = Math.floor(random(6, 17));
-
-    return {
-        x: random(0, W - 45),
-        y: initial ? random(-H, H) : -length * LINE_HEIGHT - random(30, 400),
-        length: length,
-        speed: random(0.7, 2.5),
-        opacity: random(0.45, 1),
-        size: random(12, 15),
-        glow: random(5, 13)
-    };
-}
-
-// Ajustar pantalla
-function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    W = window.innerWidth;
-    H = window.innerHeight;
-
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    // Más bloques para conseguir mayor densidad
-    const total = Math.max(12, Math.floor(W / 48));
-
-    streams = [];
-
-    for (let i = 0; i < total; i++) {
-        streams.push(createStream(true));
+function ajustar() {
+  c.width = innerWidth;
+  c.height = innerHeight;
+  gotas = [];
+  for (let x = 0; x < c.width; x += SEPARA) {
+    for (let k = 0; k < 2; k++) {
+      const g = nueva(x + Math.random() * 25);
+      g.y = Math.floor(Math.random() * c.height / FILA);
+      gotas.push(g);
     }
+  }
 }
 
-// Dibujar un bloque de LINDA
-function drawStream(s) {
+function animar(t) {
+  requestAnimationFrame(animar);
+  if (t - antes < 50) return;
+  antes = t;
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "#0f0d10";
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = "#ff6b9d";
+  ctx.font = "bold 18px Arial, sans-serif";
 
-    ctx.font = `bold ${s.size}px Arial`;
-    ctx.textBaseline = "top";
-
-    for (let i = 0; i < s.length; i++) {
-
-        const y = s.y + i * LINE_HEIGHT;
-
-        if (y < -20 || y > H + 20) continue;
-
-        // Desvanecimiento progresivo
-        const fade = 1 - (i / (s.length + 3));
-        const alpha = s.opacity * fade;
-
-        ctx.fillStyle = `rgba(255, 55, 137, ${alpha})`;
-
-        ctx.shadowColor = "#ff1685";
-        ctx.shadowBlur = s.glow;
-
-        ctx.fillText(WORD, s.x, y);
+  ctx.shadowColor = "#ff2f7d";
+  ctx.shadowBlur = 6;
+  gotas.forEach((g, i) => {
+    for (let j = 0; j < LARGO; j++) {
+      ctx.globalAlpha = Math.pow(1 - j / LARGO, 1.3);
+      ctx.fillText(PALABRA, g.x, (g.y - j) * FILA);
     }
+    if (++g.paso % g.ritmo === 0) g.y++;
+    if ((g.y - LARGO) * FILA > c.height) gotas[i] = nueva(g.x);
+  });
 
-    ctx.shadowBlur = 0;
+  ctx.font = "bold 36px Arial, sans-serif";
+  grandes.forEach(p => {
+    ctx.globalAlpha = p.vida;
+    ctx.fillText(PALABRA, p.x, p.y);
+    p.vida -= 0.07;
+  });
+  grandes = grandes.filter(p => p.vida > 0);
 }
 
-// Animación principal
-function animate() {
-
-    // Mantener fondo negro y estelas
-    ctx.fillStyle = "rgba(0, 0, 0, 0.12)";
-    ctx.fillRect(0, 0, W, H);
-
-    streams.forEach((s, index) => {
-
-        drawStream(s);
-
-        // Movimiento descendente
-        s.y += s.speed;
-
-        // Crear un nuevo bloque al terminar
-        if (s.y > H + 30) {
-            streams[index] = createStream(false);
-        }
-    });
-
-    requestAnimationFrame(animate);
-}
-
-window.addEventListener("resize", resize);
-
-resize();
-animate();
-
+// palabra grande que sigue al mouse
+addEventListener("mousemove", e => {
+  if (e.timeStamp - ultima < 150) return;
+  ultima = e.timeStamp;
+  grandes.push({ x: e.clientX - 55, y: e.clientY + 12, vida: 1 });
+});
+addEventListener("resize", ajustar);
+ajustar();
+requestAnimationFrame(animar);
 </script>
-
 </body>
 </html>
