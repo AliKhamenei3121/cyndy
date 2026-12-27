@@ -4,20 +4,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LINDA ♡</title>
+<title>LINDA</title>
 
 <style>
 * {
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
 }
 
-body {
-    background: #000;
+html, body {
+    width: 100%;
+    height: 100%;
     overflow: hidden;
-    width: 100vw;
-    height: 100vh;
+    background: #000;
 }
 
 canvas {
@@ -36,83 +35,109 @@ canvas {
 const canvas = document.getElementById("matrix");
 const ctx = canvas.getContext("2d");
 
-let width, height;
-let columns = [];
-const fontSize = 15;
-const spacing = 85;
+let W, H;
+let streams = [];
 
+const WORD = "LINDA";
+const FONT_SIZE = 14;
+const LINE_HEIGHT = 17;
+
+function random(min, max) {
+    return Math.random() * (max - min) + min;
+}
+
+// Crear bloques independientes
+function createStream(initial = false) {
+    const length = Math.floor(random(6, 17));
+
+    return {
+        x: random(0, W - 45),
+        y: initial ? random(-H, H) : -length * LINE_HEIGHT - random(30, 400),
+        length: length,
+        speed: random(0.7, 2.5),
+        opacity: random(0.45, 1),
+        size: random(12, 15),
+        glow: random(5, 13)
+    };
+}
+
+// Ajustar pantalla
 function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    width = window.innerWidth;
-    height = window.innerHeight;
+    W = window.innerWidth;
+    H = window.innerHeight;
 
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const total = Math.ceil(width / spacing) + 1;
+    // Más bloques para conseguir mayor densidad
+    const total = Math.max(12, Math.floor(W / 48));
 
-    columns = Array.from({length: total}, () => ({
-        y: Math.random() * height * 1.5,
-        speed: 0.7 + Math.random() * 1.8,
-        opacity: 0.35 + Math.random() * 0.65,
-        length: 5 + Math.floor(Math.random() * 12)
-    }));
+    streams = [];
+
+    for (let i = 0; i < total; i++) {
+        streams.push(createStream(true));
+    }
 }
 
-function draw() {
+// Dibujar un bloque de LINDA
+function drawStream(s) {
 
-    // Fondo negro con estela de movimiento
-    ctx.fillStyle = "rgba(0, 0, 0, 0.10)";
-    ctx.fillRect(0, 0, width, height);
-
-    ctx.font = "bold 14px Arial";
+    ctx.font = `bold ${s.size}px Arial`;
     ctx.textBaseline = "top";
 
-    columns.forEach((column, i) => {
+    for (let i = 0; i < s.length; i++) {
 
-        const x = i * spacing;
+        const y = s.y + i * LINE_HEIGHT;
 
-        // Cada columna contiene únicamente LINDA
-        for (let j = 0; j < column.length; j++) {
+        if (y < -20 || y > H + 20) continue;
 
-            const y = column.y - j * 19;
+        // Desvanecimiento progresivo
+        const fade = 1 - (i / (s.length + 3));
+        const alpha = s.opacity * fade;
 
-            if (y < -20 || y > height + 20) continue;
+        ctx.fillStyle = `rgba(255, 55, 137, ${alpha})`;
 
-            const intensity = column.opacity * (1 - j / (column.length + 2));
+        ctx.shadowColor = "#ff1685";
+        ctx.shadowBlur = s.glow;
 
-            ctx.fillStyle = `rgba(255, 65, 145, ${intensity})`;
+        ctx.fillText(WORD, s.x, y);
+    }
 
-            ctx.shadowColor = "#ff1685";
-            ctx.shadowBlur = j === 0 ? 15 : 5;
+    ctx.shadowBlur = 0;
+}
 
-            ctx.fillText("LINDA", x, y);
-        }
+// Animación principal
+function animate() {
 
-        ctx.shadowBlur = 0;
+    // Mantener fondo negro y estelas
+    ctx.fillStyle = "rgba(0, 0, 0, 0.12)";
+    ctx.fillRect(0, 0, W, H);
 
-        // Caída continua
-        column.y += column.speed;
+    streams.forEach((s, index) => {
 
-        // Reinicio cuando termina de caer
-        if (column.y - column.length * 19 > height) {
-            column.y = -Math.random() * 300;
-            column.speed = 0.7 + Math.random() * 1.8;
-            column.opacity = 0.35 + Math.random() * 0.65;
-            column.length = 5 + Math.floor(Math.random() * 12);
+        drawStream(s);
+
+        // Movimiento descendente
+        s.y += s.speed;
+
+        // Crear un nuevo bloque al terminar
+        if (s.y > H + 30) {
+            streams[index] = createStream(false);
         }
     });
 
-    requestAnimationFrame(draw);
+    requestAnimationFrame(animate);
 }
 
 window.addEventListener("resize", resize);
 
 resize();
-draw();
+animate();
+
 </script>
 
 </body>
